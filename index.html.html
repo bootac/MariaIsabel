@@ -1,43 +1,4 @@
-<script type="text/javascript">
-        var gk_isXlsx = false;
-        var gk_xlsxFileLookup = {};
-        var gk_fileData = {};
-        function filledCell(cell) {
-          return cell !== '' && cell != null;
-        }
-        function loadFileData(filename) {
-        if (gk_isXlsx && gk_xlsxFileLookup[filename]) {
-            try {
-                var workbook = XLSX.read(gk_fileData[filename], { type: 'base64' });
-                var firstSheetName = workbook.SheetNames[0];
-                var worksheet = workbook.Sheets[firstSheetName];
-
-                // Convert sheet to JSON to filter blank rows
-                var jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1, blankrows: false, defval: '' });
-                // Filter out blank rows (rows where all cells are empty, null, or undefined)
-                var filteredData = jsonData.filter(row => row.some(filledCell));
-
-                // Heuristic to find the header row by ignoring rows with fewer filled cells than the next row
-                var headerRowIndex = filteredData.findIndex((row, index) =>
-                  row.filter(filledCell).length >= filteredData[index + 1]?.filter(filledCell).length
-                );
-                // Fallback
-                if (headerRowIndex === -1 || headerRowIndex > 25) {
-                  headerRowIndex = 0;
-                }
-
-                // Convert filtered JSON back to CSV
-                var csv = XLSX.utils.aoa_to_sheet(filteredData.slice(headerRowIndex)); // Create a new sheet from filtered array of arrays
-                csv = XLSX.utils.sheet_to_csv(csv, { header: 1 });
-                return csv;
-            } catch (e) {
-                console.error(e);
-                return "";
-            }
-        }
-        return gk_fileData[filename] || "";
-        }
-        </script><!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
@@ -160,9 +121,10 @@
     </style>
 </head>
 <body>
-    <audio id="bg-music" loop>
-        <source src="https://www.soundjay.com/misc/sounds/bell-ringing-05.wav" type="audio/wav">
-        <!-- Nota: Reemplaza con una URL de canción retro real, como un archivo MIDI o MP3 de dominio público -->
+    <!-- 🎵 Tu canción real -->
+    <audio id="bg-music" loop autoplay muted>
+        <source src="musica.mp3" type="audio/mp3">
+        <!-- Asegúrate de que tu archivo MP3 se llame exactamente 'musica.mp3' y esté en el mismo nivel que este HTML -->
     </audio>
     
     <div id="intro">
@@ -171,7 +133,7 @@
     
     <div id="message">
         <div id="message-text">
-            Maria: La caja musical que tienes en tus manos es más que un objeto; es un abrazo en forma de melodía, un recordatorio de que siempre hay una canción para alegrar tu corazón, incluso en los días más grises. Cada nota que suena lleva consigo el deseo de que encuentres paz y alegría. Que su música te envuelva como un susurro de esperanza, recordándote lo especial que eres y lo mucho que iluminas el mundo a tu alrededor. ¡Que esta melodía te acompañe siempre! Recibe un fuerte abrazo de oso
+            Maria: La caja musical que tienes en tus manos es más que un objeto; es un abrazo en forma de melodía, un recordatorio de que siempre hay una canción para alegrar tu corazón, incluso en los días más grises. Cada nota que suena lleva consigo el deseo de que encuentres paz y alegría. Que su música te envuelva como un susurro de esperanza, recordándote lo especial que eres y lo mucho que iluminas el mundo a tu alrededor. ¡Que esta melodía te acompañe siempre! Recibe un fuerte abrazo de oso 🐻💫
         </div>
     </div>
     
@@ -181,18 +143,10 @@
         const message = document.getElementById('message');
         const clickPrompt = document.getElementById('click-prompt');
         
-        // Iniciar música de fondo al cargar (requiere interacción del usuario en algunos navegadores)
-        window.addEventListener('load', () => {
-            audio.play().catch(e => console.log('Autoplay prevented'));
-        });
-        
         clickPrompt.addEventListener('click', () => {
-            // Iniciar música si no está reproduciéndose
-            if (audio.paused) {
-                audio.play();
-            }
-            
-            // Ocultar intro y mostrar mensaje
+            audio.muted = false; // 🔊 Activar sonido
+            audio.play();
+
             intro.style.opacity = '0';
             setTimeout(() => {
                 intro.style.display = 'none';
@@ -202,7 +156,7 @@
         });
         
         function createParticles() {
-            for (let i = 0; i < 100; i++) { // Muchísimos paticos (100 partículas)
+            for (let i = 0; i < 100; i++) {
                 setTimeout(() => {
                     const particle = document.createElement('div');
                     particle.className = 'particle';
@@ -210,26 +164,16 @@
                     particle.style.animationDelay = Math.random() * 6 + 's';
                     particle.style.animationDuration = (Math.random() * 3 + 3) + 's';
                     message.appendChild(particle);
-                    
-                    // Remover partícula después de la animación
-                    setTimeout(() => {
-                        particle.remove();
-                    }, 6000);
-                }, i * 50); // Espaciar la creación
+                    setTimeout(() => { particle.remove(); }, 6000);
+                }, i * 50);
             }
-            
-            // Crear partículas continuamente
             setInterval(() => {
                 const particle = document.createElement('div');
                 particle.className = 'particle';
                 particle.style.left = Math.random() * 100 + 'vw';
-                particle.style.animationDelay = '0s';
                 particle.style.animationDuration = (Math.random() * 3 + 3) + 's';
                 message.appendChild(particle);
-                
-                setTimeout(() => {
-                    particle.remove();
-                }, 6000);
+                setTimeout(() => { particle.remove(); }, 6000);
             }, 200);
         }
     </script>
